@@ -1,21 +1,21 @@
 %%{init: {"flowchart": {"wrappingWidth": 400}}}%%
-flowchart LR
-    IN["<b>Sample input</b><br/>data/penguins.csv<br/>344 rows, CSV<br/><i>host directory, mounted read-only</i>"]
+flowchart TB
+    IN["<b>Sample input</b><br/>data/penguins.csv<br/>CSV file with 344 penguins<br/><i>on the host, mounted read-only</i>"]
 
-    subgraph C["One Docker container: penguins-etl:0.1.0 (python -m penguins_etl.pipeline)"]
+    subgraph C["Docker container: penguins-etl:0.1.0 (runs python -m penguins_etl.pipeline)"]
         direction LR
-        E["<b>Extract</b><br/>extract()<br/>read CSV, NA → missing<br/>check required columns"]
-        T["<b>Transform</b><br/>transform()<br/>reject rows with missing body_mass_g (count logged)<br/>add body_mass_kg<br/>count + average by species, island"]
-        L["<b>Load</b><br/>load()<br/>write summary CSV"]
-        E -- "DataFrame<br/>344 records" --> T
-        T -- "summary DataFrame<br/>5 rows" --> L
+        E["<b>Extract</b><br/>extract()<br/>read the CSV file into a table<br/>stop if a required column is missing"]
+        T["<b>Transform</b><br/>transform()<br/>1. drop penguins with no body mass<br/>and log how many<br/>2. convert body mass from g to kg<br/>3. count penguins and average their mass<br/>for each species and island"]
+        L["<b>Load</b><br/>load()<br/>save the summary as a CSV file"]
+        E -- "table of 344 rows" --> T
+        T -- "summary of 5 rows" --> L
     end
 
-    OUT["<b>Saved output</b><br/>output/mass_by_species_island.csv<br/><i>host directory, mounted:<br/>persists after the container exits</i>"]
-    LOG["<b>Run metrics</b><br/>terminal (stdout/stderr)<br/>read, rejected, written, elapsed time"]
+    OUT["<b>Saved output</b><br/>output/mass_by_species_island.csv<br/><i>on the host, mounted:<br/>kept after the container exits</i>"]
+    LOG["<b>Run metrics</b><br/>printed in the terminal<br/>rows read, rejected, and written, and run time"]
 
-    IN -- "CSV" --> E
-    L -- "CSV" --> OUT
-    C -. "log lines" .-> LOG
+    IN -- "CSV" --> C
+    C -- "CSV" --> OUT
+    C -. "log messages" .-> LOG
 
     style C fill:#f3f6fa,stroke:#555,stroke-dasharray: 6 4
