@@ -1,0 +1,21 @@
+%%{init: {"flowchart": {"wrappingWidth": 400}}}%%
+flowchart LR
+    IN["<b>Sample input</b><br/>data/penguins.csv<br/>344 rows, CSV<br/><i>host directory, mounted read-only</i>"]
+
+    subgraph C["One Docker container: penguins-etl:0.1.0 (python -m penguins_etl.pipeline)"]
+        direction LR
+        E["<b>Extract</b><br/>extract()<br/>read CSV, NA → missing<br/>check required columns"]
+        T["<b>Transform</b><br/>transform()<br/>reject rows with missing body_mass_g (count logged)<br/>add body_mass_kg<br/>count + average by species, island"]
+        L["<b>Load</b><br/>load()<br/>write summary CSV"]
+        E -- "DataFrame<br/>344 records" --> T
+        T -- "summary DataFrame<br/>5 rows" --> L
+    end
+
+    OUT["<b>Saved output</b><br/>output/mass_by_species_island.csv<br/><i>host directory, mounted:<br/>persists after the container exits</i>"]
+    LOG["<b>Run metrics</b><br/>terminal (stdout/stderr)<br/>read, rejected, written, elapsed time"]
+
+    IN -- "CSV" --> E
+    L -- "CSV" --> OUT
+    C -. "log lines" .-> LOG
+
+    style C fill:#f3f6fa,stroke:#555,stroke-dasharray: 6 4

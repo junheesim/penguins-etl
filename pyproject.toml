@@ -1,0 +1,19 @@
+[project]
+name = "penguins-etl"
+version = "0.1.0"
+description = "Data Project 1: containerized ETL pipeline that summarizes Palmer Penguins body mass by species and island"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "pandas>=3.1.2",
+    "pytest>=9.2.0",
+]
+
+# the container's user app may not write in /app, and the container is removed after
+# each run, so pytest's cache of the last run would never be used
+[tool.pytest.ini_options]
+addopts = "-p no:cacheprovider"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
