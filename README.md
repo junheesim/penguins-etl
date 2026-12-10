@@ -107,6 +107,21 @@ pytest reports each test as passed or failed, and exits with a non-zero status i
 | Loading | `test_load_writes_expected_fields_and_values` |
 | Complete pipeline | `test_full_pipeline_on_sample` |
 
+## Run the published image (no build)
+
+The image is also published on the GitHub Container Registry as `ghcr.io/junheesim/penguins-etl:0.1.0`, for `linux/amd64` and `linux/arm64`. It is public, so no login is needed. In the top directory of this repository, skip the build and run:
+
+```bash
+mkdir -p output
+docker run --rm -v "$PWD/data":/app/data:ro -v "$PWD/output":/app/output ghcr.io/junheesim/penguins-etl:0.1.0
+```
+
+Docker downloads the image the first time. The run and its output are the same as in [Run the pipeline](#run-the-pipeline). The tests run from the published image too:
+
+```bash
+docker run --rm --entrypoint pytest ghcr.io/junheesim/penguins-etl:0.1.0 tests/
+```
+
 ## Repository layout
 
 ```text
